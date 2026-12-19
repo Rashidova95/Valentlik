@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Valentlik Simulyatori — Rashidova | Kimyo sirlari</title>
+<style>
+:root{--ed:#0f3d2e;--e:#196149;--el:#e6f2ed;--gold:#d4a338;--bg:#f6f8f7;--text:#1c2824}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,-apple-system,sans-serif}
+body{background:var(--bg);color:var(--text);display:flex;justify-content:center;padding:16px}
+.app{width:100%;max-width:560px;background:#fff;border-radius:20px;box-shadow:0 10px 30px rgba(15,61,46,.12);overflow:hidden;border:1px solid #dce6e1}
+.header{background:linear-gradient(135deg,var(--ed),var(--e));color:#fff;padding:18px;text-align:center;border-bottom:3px solid var(--gold)}
+.header h1{font-size:1.25rem;letter-spacing:.5px;margin-bottom:4px}
+.header p{font-size:.85rem;color:#d6ebe3}
+.controls{display:flex;flex-wrap:wrap;gap:6px;padding:12px;justify-content:center;background:var(--el);border-bottom:1px solid #d5e3dc}
+.mol-btn{background:#fff;border:1.5px solid var(--e);color:var(--ed);padding:6px 11px;border-radius:10px;font-weight:700;font-size:.9rem;cursor:pointer;transition:all .2s}
+.mol-btn:hover{background:#e0efe8;transform:translateY(-1px)}
+.mol-btn.active{background:var(--ed);color:#fff;border-color:var(--ed);box-shadow:0 4px 10px rgba(15,61,46,.25)}
+.mol-btn.trap{border-color:var(--gold)}
+.stage{padding:14px;display:flex;flex-direction:column;align-items:center}
+svg{width:100%;height:auto;aspect-ratio:460/250;background:#fbfdfc;border-radius:14px;border:1px dashed #c4d6ce;touch-action:manipulation}
+svg .atom{cursor:pointer}
+.row{display:flex;gap:8px;width:100%;margin-top:10px;align-items:center;justify-content:space-between}
+.status{flex:1;font-size:.85rem;font-weight:700;padding:7px 12px;border-radius:10px;background:#fdf3dc;color:#8a5d00;transition:all .4s}
+.status.ok{background:#d9f0e5;color:var(--ed)}
+.replay{background:var(--gold);color:var(--ed);border:0;font-weight:800;padding:8px 14px;border-radius:10px;cursor:pointer;font-size:.9rem}
+.replay:hover{filter:brightness(1.08)}
+.info-card{width:100%;margin-top:12px;background:#f9fbfa;border-left:4px solid var(--gold);padding:14px 16px;border-radius:10px}
+.info-title{font-weight:700;color:var(--ed);font-size:1.05rem;margin-bottom:6px}
+.math-box{background:var(--el);color:var(--ed);padding:8px 12px;border-radius:8px;font-weight:600;font-size:.88rem;margin:8px 0;display:inline-block}
+.info-desc{font-size:.9rem;line-height:1.45;color:#34443e}
+.note{width:100%;margin-top:10px;font-size:.8rem;line-height:1.4;color:#34443e;background:#eef6f2;border-radius:10px;padding:8px 12px}
+.hint{font-size:.78rem;color:#6b7c75;margin-top:8px;text-align:center}
+.tabs{display:flex;gap:6px;padding:10px 12px 0;background:var(--el)}
+.tab{flex:1;border:0;background:#cfe3da;color:var(--ed);font-weight:800;font-size:.82rem;padding:9px 4px;border-radius:10px 10px 0 0;cursor:pointer}
+.tab.active{background:#fff;box-shadow:0 -2px 0 var(--gold) inset}
+.panel{padding:12px;background:#fff;border-bottom:1px solid #d5e3dc}
+.off{display:none!important}
+.qtitle{font-weight:800;color:var(--ed);margin-bottom:8px;font-size:.95rem}
+.choices{display:flex;gap:8px;flex-wrap:wrap}
+.choices button{flex:1;min-width:64px;padding:10px;border-radius:10px;border:2px solid var(--e);background:#fff;color:var(--ed);font-weight:800;font-size:1.05rem;cursor:pointer}
+.choices button:hover:not(:disabled){background:var(--el)}
+.choices .good{background:#bfe8d3;border-color:#0f7a4f}
+.choices .bad{background:#fbd5d5;border-color:#c93b3b;color:#8a1f1f}
+.qrow{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.small{border:1.5px solid var(--gold);background:#fff8e6;color:var(--ed);font-weight:700;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:.82rem}
+#score{margin-left:auto;font-weight:800;color:var(--ed);font-size:.85rem}
+.fb{margin-top:8px;font-size:.85rem;line-height:1.4;color:#34443e}
+.builder{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.slot{display:flex;gap:4px}
+.slot select{padding:7px 4px;border-radius:8px;border:1.5px solid var(--e);background:#fff;color:var(--ed);font-weight:700;font-size:.85rem;max-width:140px}
+.plus{font-weight:800;color:var(--ed)}
+.math-box{white-space:pre-line}
+.note{border-left:4px solid var(--gold);background:#fff8e6;font-size:.84rem}
+.row{flex-wrap:wrap}.replay{padding:8px 11px}
+.cats{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px 0;background:var(--el);justify-content:center}
+.cat{border:0;background:#cfe3da;color:var(--ed);font-weight:700;font-size:.78rem;padding:5px 11px;border-radius:999px;cursor:pointer}
+.cat.active{background:var(--gold)}
+details.guide{margin:12px 14px 14px;background:#f4f9f6;border:1px solid #d5e3dc;border-radius:12px;padding:10px 14px;font-size:.88rem;line-height:1.5;color:#34443e}
+details.guide summary{cursor:pointer;font-weight:800;color:var(--ed)}
+details.guide p{margin-top:8px}
+.footer{text-align:center;padding:12px;background:var(--ed);color:#cbe3d9;font-size:.82rem;font-weight:600;letter-spacing:.4px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <h1>VALENTLIK SIMULYATORI</h1>
+    <p>Valentlik — atomning «qo‘llari» soni. Ularning hammasi band bo‘lishini kuzating</p>
+  </div>
+  <div class="tabs">
+    <button class="tab active" id="tab-view" onclick="setMode('view')">👁 Ko‘rish</button>
+    <button class="tab" id="tab-find" onclick="setMode('find')">🔍 Valentlikni top</button>
+    <button class="tab" id="tab-build" onclick="setMode('build')">🧪 O‘zing yig‘</button>
+  </div>
+  <div class="panel off" id="panel-find">
+    <div class="qtitle" id="q-title"></div>
+    <div class="choices" id="q-choices"></div>
+    <div class="qrow"><button class="small" onclick="showHint()">💡 Ko‘rsatma</button><button class="small" onclick="newQ()">Keyingi savol →</button><span id="score"></span></div>
+    <div class="fb" id="q-fb"></div>
+  </div>
+  <div class="panel off" id="panel-build">
+    <div class="builder">
+      <div class="slot"><select id="selA"></select><select id="valA"></select></div>
+      <span class="plus">+</span>
+      <div class="slot"><select id="selB"></select><select id="valB"></select></div>
+      <button class="replay" onclick="build()">⚙ Yig‘!</button>
+    </div>
+    <div class="fb" id="b-msg"></div>
+    <div class="fb">Eslatma: bu sxema valentlik qoidasini ko‘rsatadi; har bir kombinatsiya tabiatda mavjud bo‘lavermaydi.</div>
+  </div>
+  <div class="cats" id="cats"></div>
+  <div class="controls" id="controls"></div>
+  <div class="stage">
+    <svg id="canvas" viewBox="0 0 460 250"></svg>
+    <div class="row">
+      <div class="status" id="status">Atomlar yo‘lda…</div>
+      <button class="replay" onclick="replay()">↻ Qayta</button><button class="replay" id="pause-btn" onclick="togglePause(this)">⏸ To‘xtat</button><button class="replay" onclick="savePNG()">📸 Rasm</button>
+    </div>
+    <div class="hint">Atomni bosing — u silkinadi. «Qayta» tugmasi animatsiyani boshidan o‘ynatadi.</div>
+    <div class="note"><b>Qoida:</b> atomlar soni × valentligi — ikki tomonda teng bo‘lishi kerak. Bu — valentlikni o‘rgatuvchi sxema: 1 chiziq = 1 valentlik birligi. Shakl va bog‘ turi (kovalent/ionli) bu yerda ko‘rsatilmaydi.</div>
+    <div class="info-card">
+      <div class="info-title" id="info-title"></div>
+      <div class="math-box" id="math-box"></div>
+      <div class="info-desc" id="info-desc"></div>
+    </div>
+  </div>
+  <details class="guide"><summary>❓ Valentlikni qanday bilamiz?</summary>
+    <p><b>Doimiy valentlik:</b> H — I, O — II, Na — I, Mg va Ca — II, Al — III. Ularni yodlash shart.</p>
+    <p><b>Guruh raqami qoidasi:</b> ko‘pchilik elementlarda eng yuqori valentlik guruh raqamiga teng (C — 4-guruh → IV, P — 5-guruh → V, S — 6-guruh → VI). Istisno: N (IV dan oshmaydi), O (II), F (I).</p>
+    <p><b>Nometallning vodorodli birikmasida:</b> valentlik = 8 − guruh raqami. Masalan, S: 8 − 6 = II (H₂S), N: 8 − 5 = III (NH₃), Cl: 8 − 7 = I (HCl).</p>
+    <p><b>O‘zgaruvchan valentlik:</b> Fe (II, III), Cu (I, II), S (II, IV, VI), C (II, IV). Formula yoki modda nomidagi rim raqami (masalan, «temir(III) oksid») valentlikni aytib turadi.</p>
+    <p><b>Tekshirish:</b> atomlar soni × valentligi — ikki tomonda teng bo‘lishi kerak.</p>
+  </details>
+  <div class="footer">Rashidova | Kimyo sirlari</div>
+</div>
+
+<script>
+const NS="http://www.w3.org/2000/svg";
+const R=['','I','II','III','IV','V','VI'];
+// element: [rang, radius]
+const EL={H:['#196149',20],O:['#c93b3b',25],C:['#2d3748',27],N:['#2b6cb0',26],S:['#b8911a',27],Cl:['#5f9e2e',26],
+Na:['#7c4dbb',27],Cu:['#b87333',27],P:['#e08a1e',27],Mg:['#d9732b',27],Ca:['#8a6d3b',28],Al:['#4a5568',27],Fe:['#8b4a2b',27]};
+// atoms: [element, valentlik, x, y]; bonds: [a, b, tartib, donorSoni?]
+const M=[
+{k:"H₂",title:"Vodorod — H₂",desc:"Har bir vodorod atomida 1 ta «qo‘l» bor (I valentli). Ikkalasi bir-birining qo‘lini ushlaydi: 1 = 1.",
+ a:[["H",1,160,125],["H",1,300,125]],b:[[0,1,1]]},
+{k:"O₂",title:"Kislorod — O₂",desc:"Kislorod II valentli: har birida 2 ta «qo‘l» bor, shuning uchun ikki atom bir-birini 2 ta qo‘l bilan ushlaydi: 2 = 2.",
+ a:[["O",2,160,125],["O",2,300,125]],b:[[0,1,2]]},
+{k:"N₂",title:"Azot — N₂",desc:"Azot III valentli: har birida 3 ta «qo‘l» bor, shuning uchun ikki azot bir-birini 3 ta qo‘l bilan ushlaydi: 3 = 3.",
+ a:[["N",3,160,125],["N",3,300,125]],b:[[0,1,3]]},
+{k:"HCl",title:"Vodorod xlorid — HCl",desc:"H ham, Cl ham I valentli (1 tadan qo‘l): 1 = 1.",
+ a:[["H",1,160,125],["Cl",1,300,125]],b:[[0,1,1]]},
+{k:"H₂O",title:"Suv — H₂O",desc:"Kislorodning 2 ta «qo‘li» bor (II valentli). Har bir vodorodda 1 tadan «qo‘l» bo‘lgani uchun bitta kislorod 2 ta vodorodni ushlaydi.",
+ a:[["O",2,230,95],["H",1,135,175],["H",1,325,175]],b:[[0,1,1],[0,2,1]]},
+{k:"H₂S",title:"Vodorod sulfid — H₂S",desc:"Oltingugurt bu yerda II valentli (2 ta qo‘l), shuning uchun formulasi suvga o‘xshaydi: 2 ta vodorod kerak.",
+ a:[["S",2,230,95],["H",1,135,175],["H",1,325,175]],b:[[0,1,1],[0,2,1]]},
+{k:"NH₃",title:"Ammiak — NH₃",desc:"Azot III valentli (3 ta qo‘l): 3 ta vodorodning 3×1 = 3 ta qo‘lini yopadi.",
+ a:[["N",3,230,85],["H",1,125,165],["H",1,230,190],["H",1,335,165]],b:[[0,1,1],[0,2,1],[0,3,1]]},
+{k:"CH₄",title:"Metan — CH₄",desc:"Uglerod IV valentli (4 ta qo‘l): 4 ta vodorodning 4×1 = 4 ta qo‘lini yopadi.",
+ a:[["C",4,230,125],["H",1,120,65],["H",1,340,65],["H",1,120,190],["H",1,340,190]],b:[[0,1,1],[0,2,1],[0,3,1],[0,4,1]]},
+{k:"CO₂",title:"Karbonat angidrid — CO₂",desc:"Uglerod bu yerda IV valentli (4 ta qo‘l). Har bir kislorod II valentli, 2 ta kislorodning qo‘llari 2×2 = 4 — uglerodning 4 ta qo‘liga teng.",
+ a:[["C",4,230,125],["O",2,95,125],["O",2,365,125]],b:[[0,1,2],[0,2,2]]},
+{k:"SO₂",title:"Oltingugurt(IV) oksid — SO₂",desc:"Oltingugurt bu yerda IV valentli (4 ta qo‘l), 2 ta kislorodning 2×2 = 4 ta qo‘lini yopadi. Eslatma: oltingugurt boshqa birikmalarda II yoki VI valentli ham bo‘ladi.",
+ a:[["S",4,230,90],["O",2,125,175],["O",2,335,175]],b:[[0,1,2],[0,2,2]]},
+{k:"SO₃",title:"Oltingugurt(VI) oksid — SO₃",desc:"Oltingugurt bu yerda VI valentli (6 ta qo‘l). 3 ta kislorodning qo‘llari 3×2 = 6 — aynan teng.",
+ a:[["S",6,230,130],["O",2,230,52],["O",2,115,185],["O",2,345,185]],b:[[0,1,2],[0,2,2],[0,3,2]]},
+{k:"Na₂O",title:"Natriy oksid — Na₂O",desc:"Na — I valentli (1 ta qo‘l), O — II valentli (2 ta qo‘l). Kislorodning 2 ta qo‘lini yopish uchun 2 ta natriy kerak: 2×1 = 1×2.",
+ a:[["Na",1,85,125],["O",2,230,125],["Na",1,375,125]],b:[[0,1,1],[1,2,1]]},
+{k:"MgO",title:"Magniy oksid — MgO",desc:"Mg ham, O ham II valentli: 2 = 2, shuning uchun ular 1 : 1 nisbatda birikadi.",
+ a:[["Mg",2,160,125],["O",2,300,125]],b:[[0,1,2]]},
+{k:"CaCl₂",title:"Kalsiy xlorid — CaCl₂",desc:"Ca — II valentli (2 ta qo‘l), Cl — I valentli (1 ta qo‘l). Kalsiyning 2 ta qo‘lini yopish uchun 2 ta xlor kerak: 1×2 = 2×1.",
+ a:[["Cl",1,85,125],["Ca",2,230,125],["Cl",1,375,125]],b:[[0,1,1],[1,2,1]]},
+{k:"Al₂O₃",title:"Alyuminiy oksid — Al₂O₃",desc:"Oltin qoida: umumiy bog‘lar soni teng bo‘lishi kerak! 2 ta alyuminiyning jami 6 ta «qo‘li»ni 3 ta kislorodning 6 ta «qo‘li» to‘liq yopadi.",
+ a:[["Al",3,165,135],["Al",3,295,135],["O",2,80,135],["O",2,230,62],["O",2,380,135]],b:[[0,2,2],[0,3,1],[1,3,1],[1,4,2]]},
+{k:"Fe₂O₃",title:"Temir(III) oksid — Fe₂O₃",desc:"Temir o‘zgaruvchan valentli (II yoki III). Bu yerda III valentli, shuning uchun hisob Al₂O₃ bilan bir xil: 2×3 = 3×2 = 6.",
+ a:[["Fe",3,165,135],["Fe",3,295,135],["O",2,80,135],["O",2,230,62],["O",2,380,135]],b:[[0,2,2],[0,3,1],[1,3,1],[1,4,2]]},
+{k:"NaOH",title:"Natriy gidroksid — NaOH",desc:"Na — I, H — I, O — II valentli. Kislorodning 2 ta qo‘lidan biri Na ga, biri H ga ketadi: 1 + 1 = 2.",
+ a:[["Na",1,95,125],["O",2,230,125],["H",1,365,125]],b:[[0,1,1],[1,2,1]]},
+{k:"Ca(OH)₂",title:"Kalsiy gidroksid — Ca(OH)₂",desc:"Ca — II valentli (2 qo‘l), «OH» guruhi esa 1 ta qo‘l bilan ulanadi, shuning uchun 2 ta OH kerak: 2×1 = 2. Kislorodlar jami 2×2 = 4 qo‘l: 2 tasi Ca ga, 2 tasi H ga.",
+ a:[["H",1,45,125],["O",2,135,125],["Ca",2,230,125],["O",2,325,125],["H",1,415,125]],b:[[0,1,1],[1,2,1],[2,3,1],[3,4,1]]},
+{k:"Al(OH)₃",title:"Alyuminiy gidroksid — Al(OH)₃",desc:"Al — III valentli, shuning uchun 3 ta OH guruhi kerak: 3×1 = 3. Kislorodlar jami 3×2 = 6 qo‘l: 3 tasi Al ga, 3 tasi H ga ketadi.",
+ a:[["Al",3,230,115],["O",2,125,60],["H",1,40,60],["O",2,335,60],["H",1,420,60],["O",2,230,195],["H",1,340,205]],b:[[0,1,1],[1,2,1],[0,3,1],[3,4,1],[0,5,1],[5,6,1]]},
+{k:"H₂CO₃",title:"Karbonat kislota — H₂CO₃",desc:"C — IV valentli: 2 (bitta kislorod bilan) + 1 + 1 (ikkita OH) = 4. Kislorodlar jami 3×2 = 6 qo‘l: 4 tasi C ga, 2 tasi H ga ketadi.",
+ a:[["C",4,230,120],["O",2,230,45],["O",2,125,190],["H",1,40,190],["O",2,335,190],["H",1,420,190]],b:[[0,1,2],[0,2,1],[2,3,1],[0,4,1],[4,5,1]]},
+{k:"Na₂CO₃",title:"Natriy karbonat — Na₂CO₃",desc:"C — IV: 2 + 1 + 1 = 4. Har bir Na — I valentli va 1 ta qo‘li bilan kislorodga ulanadi. Kislorodlar jami 6 qo‘l: 4 tasi C ga, 2 tasi Na ga.",
+ a:[["C",4,230,120],["O",2,230,45],["O",2,135,190],["Na",1,45,190],["O",2,325,190],["Na",1,415,190]],b:[[0,1,2],[0,2,1],[2,3,1],[0,4,1],[4,5,1]]},
+{k:"CaCO₃",title:"Kalsiy karbonat — CaCO₃",desc:"C — IV: 2 + 1 + 1 = 4. Ca — II: 2 ta kislorodga 1 tadan qo‘l uzatadi. Kislorodlar jami 3×2 = 6 qo‘l: 4 tasi C ga, 2 tasi Ca ga.",
+ a:[["C",4,150,120],["O",2,55,120],["O",2,225,60],["O",2,225,185],["Ca",2,335,122]],b:[[0,1,2],[0,2,1],[0,3,1],[2,4,1],[3,4,1]]},
+{k:"H₂SO₄",title:"Sulfat kislota — H₂SO₄",desc:"S — VI valentli: 2 + 2 (ikkita kislorod) + 1 + 1 (ikkita OH) = 6. OH dagi kislorodlarning ikkinchi qo‘li vodorodga ketadi. Kislorodlar jami 8 qo‘l: 6 tasi S ga, 2 tasi H ga.",
+ a:[["S",6,230,115],["O",2,115,45],["O",2,345,45],["O",2,115,195],["H",1,35,195],["O",2,345,195],["H",1,425,195]],b:[[0,1,2],[0,2,2],[0,3,1],[3,4,1],[0,5,1],[5,6,1]]},
+{k:"CO (Tuzoq!)",trap:1,title:"Is gazi — CO (testlardagi tuzoq!)",desc:"Diqqat! CO da uglerod ham, kislorod ham III valentli (odatda C — IV, O — II). Shu sababli bu testlarda «tuzoq». Oltin chiziq — uchinchi «qo‘l» bo‘lib, u donor-akseptor mexanizmi bilan hosil bo‘ladi.",
+ a:[["C",3,155,125],["O",3,305,125]],b:[[0,1,3,1]]}
+];
+
+const svg=document.getElementById('canvas');
+let cur=null,t0=0,raf=0,idx=0;
+
+function mk(n,at,p){const e=document.createElementNS(NS,n);for(const k in at)e.setAttribute(k,at[k]);(p||svg).appendChild(e);return e}
+
+let cat=null;
+function catOf(m){const e=new Set(m.a.map(a=>a[0]));if(e.size===1)return 'Oddiy moddalar';if(e.size>=3)return 'Asos, kislota, tuz';if(e.has('H'))return 'Vodorodli birikmalar';if(e.has('O'))return 'Oksidlar';return 'Xloridlar'}
+function buildButtons(){
+  const cats=document.getElementById('cats'),c=document.getElementById('controls');
+  if(!cat)cat=catOf(M[idx]);
+  cats.innerHTML='';c.innerHTML='';
+  [...new Set(M.map(catOf))].forEach(n=>{const b=document.createElement('button');b.className='cat'+(n===cat?' active':'');b.textContent=n;
+    b.onclick=()=>{cat=n;idx=M.findIndex(m=>catOf(m)===n);buildButtons();play(M[idx])};cats.appendChild(b)});
+  M.forEach((m,i)=>{if(catOf(m)!==cat)return;const b=document.createElement('button');b.className='mol-btn'+(m.trap?' trap':'')+(i===idx?' active':'');
+    b.textContent=m.k;b.onclick=()=>{document.querySelectorAll('.mol-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');idx=i;play(M[i])};c.appendChild(b)});
+}
+
+function mathText(m){
+  const seen=[],out=[];
+  m.a.forEach(a=>{if(!seen.includes(a[0])){seen.push(a[0]);const n=m.a.filter(x=>x[0]==a[0]).length;out.push(`${a[0]} (${R[a[1]]}) × ${n} = ${a[1]*n} bog‘`)}});
+  return out.join("  |  ")+(BAL[m.k]?"\n"+BAL[m.k]:"");
+}
+
+let last=null,paused=false,bobClock=0,lastNow=0,vclock=0;
+function setInfo(m){
+  document.getElementById('info-title').textContent=m.title;
+  document.getElementById('math-box').textContent=mathText(m);
+  document.getElementById('info-desc').textContent=m.desc;
+}
+function play(m,opt){
+  m=m||M[idx];opt=opt||{};last={m,opt};
+  paused=false;const pb=document.getElementById('pause-btn');if(pb)pb.textContent='⏸ To‘xtat';
+  cancelAnimationFrame(raf);
+  if(!opt.keepInfo)setInfo(m);
+  const st=document.getElementById('status');st.className='status';st.textContent='Atomlar yo‘lda…';
+  svg.innerHTML='';
+  mk('text',{x:452,y:244,'text-anchor':'end','font-size':9,'font-style':'italic',fill:'#8aa096'}).textContent='sxematik tasvir';
+  const gB=mk('g',{}),gA=mk('g',{}),gH=mk('g',{'pointer-events':'none'});
+  const hd=()=>mk('circle',{r:4.4,fill:'#fff8e6',stroke:'#d4a338','stroke-width':1.8},gH);
+  const atoms=m.a.map((d,i)=>{
+    const [c,r0]=EL[d[0]],ang=i*2.4+idx,base=m.a.length>=6?.8:(m.a.length>=5?.9:1),r=r0*base;
+    const o={el:d[0],val:d[1],x:d[2],y:d[3],r,sx:230+330*Math.cos(ang),sy:125+220*Math.sin(ang),cnt:0,fullAt:null,kick:-9e9};
+    o.g=mk('g',{class:'atom'},gA);
+    o.ring=mk('circle',{r:r+13,fill:'none',stroke:'#d4a338','stroke-width':3,opacity:0},o.g);
+    mk('circle',{r,fill:c,stroke:'#fff','stroke-width':3},o.g);
+    mk('text',{y:6,'text-anchor':'middle',fill:'#fff','font-size':(d[0].length>1?16:18)*Math.max(base,.85),'font-weight':'bold'},o.g).textContent=d[0];
+    mk('rect',{x:-14,y:-r-17,width:28,height:18,rx:6,fill:'#d4a338'},o.g);
+    o.masked=!!(opt.mask&&d[0]===opt.mask);
+    o.vt=mk('text',{y:-r-4,'text-anchor':'middle',fill:'#0f3d2e','font-size':12,'font-weight':800},o.g);
+    o.vt.textContent=o.masked?'?':R[d[1]];
+    o.txt=mk('text',{y:r+21,'text-anchor':'middle','font-size':12,'font-weight':700,stroke:'#fbfdfc','stroke-width':3,'paint-order':'stroke'},o.g);
+    o.g.addEventListener('pointerdown',()=>{o.kick=vclock});
+    return o;
+  });
+  const bonds=m.b.map(d=>{
+    const n=d[2],dn=d[3]||0,lines=[];
+    for(let j=0;j<n;j++){
+      const donor=j>=n-dn;
+      lines.push({donor,off:(j-(n-1)/2)*11,
+        l:mk('line',{stroke:donor?'#d4a338':'#196149','stroke-width':4,'stroke-linecap':'round','stroke-dasharray':donor?'7 5':'none'},gB),
+        ha:hd(),hb:hd()});
+    }
+    return {a:d[0],b:d[1],n,lines};
+  });
+  // atomlar «qo‘llari»: bog‘li atomlarda qo‘l chiziq uchida turadi, bog‘siz atomlarda aylana bo‘ylab
+  atoms.forEach((a,i)=>{if(!bonds.some(b=>b.a===i||b.b===i))a.free=Array.from({length:a.val},hd)});
+  cur={m,atoms,bonds,done:false};
+  t0=vclock;
+  cur.release=opt.hold?null:t0+(.12*(atoms.length-1)+1)*1000;
+  raf=requestAnimationFrame(frame);
+}
+
+const cl=(v)=>Math.min(Math.max(v,0),1);
+function setHand(h,x,y,on,a){
+  h.setAttribute('cx',x);h.setAttribute('cy',y);
+  h.setAttribute('fill',on?'#196149':'#fff8e6');h.setAttribute('stroke',on?'#196149':'#d4a338');
+  h.setAttribute('opacity',a.masked?0:a.op);
+}
+const ease=x=>{const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+
+function frame(rnow){
+  if(!cur)return;
+  // virtual soat: pauza bosilganda to‘xtaydi, davom ettirilganda qolgan joyidan ketadi
+  const dtf=Math.min((rnow-(lastNow||rnow))/1000,.1);lastNow=rnow;
+  if(!paused){vclock+=dtf*1000;bobClock+=dtf}
+  const now=vclock,t=(now-t0)/1000,{atoms,bonds}=cur,N=atoms.length,tA=.12*(N-1)+1;
+  atoms.forEach((a,i)=>{
+    const k=cl((t-i*.12)/1),e=ease(k),bob=cl(t-1.2);
+    let x=a.sx+(a.x-a.sx)*e,y=a.sy+(a.y-a.sy)*e;
+    x+=Math.cos(bobClock*1.7+i*2)*3*bob;y+=Math.sin(bobClock*2.1+i)*3*bob;
+    const dk=(now-a.kick)/1000;if(dk<1.5)x+=Math.sin(dk*30)*8*Math.exp(-dk*4);
+    a.p={x,y};a.cnt=0;
+    a.sc=1+(a.fullAt!==null?.2*Math.exp(-(t-a.fullAt)*5):0);
+    a.op=cl(k*3);a.g.setAttribute('opacity',a.op);
+  });
+  bonds.forEach((b,bi)=>{
+    const tb=cur.release==null?-1:(now-cur.release)/1000-.1,p=cl((tb-bi*.55)/.6),A=atoms[b.a].p,B=atoms[b.b].p;
+    const dx=B.x-A.x,dy=B.y-A.y,L=Math.hypot(dx,dy)||1,px=-dy/L,py=dx/L;
+    const c=Math.round(b.n*p);atoms[b.a].cnt+=c;atoms[b.b].cnt+=c;
+    b.lines.forEach((ln,j)=>{
+      // chiziqlar ketma-ket «o‘sadi»
+      const pj=cl(p*b.n-j);
+      // chiziq A atomining «qo‘li»dan B atomining «qo‘li»gacha cho‘ziladi
+      const ox=px*ln.off,oy=py*ln.off,ux=dx/L,uy=dy/L,rA=atoms[b.a].r+6,rB=atoms[b.b].r+6;
+      const dA=Math.sqrt(Math.max(rA*rA-ln.off*ln.off,0)),dB=Math.sqrt(Math.max(rB*rB-ln.off*ln.off,0));
+      const ax=A.x+ox+ux*dA,ay=A.y+oy+uy*dA,bx=B.x+ox-ux*dB,by=B.y+oy-uy*dB;
+      ln.l.setAttribute('x1',ax);ln.l.setAttribute('y1',ay);
+      ln.l.setAttribute('x2',ax+(bx-ax)*pj);ln.l.setAttribute('y2',ay+(by-ay)*pj);
+      ln.l.setAttribute('opacity',pj>0?1:0);
+      setHand(ln.ha,ax,ay,pj>0,atoms[b.a]);setHand(ln.hb,bx,by,pj>=1,atoms[b.b]);
+    });
+  });
+  let all=true;
+  atoms.forEach(a=>{
+    a.g.setAttribute('transform',`translate(${a.p.x} ${a.p.y}) scale(${a.sc})`);
+    const full=!a.masked&&a.cnt>=a.val;
+    if(full&&a.fullAt===null)a.fullAt=t;
+    if(!full)all=false;
+    a.txt.textContent=a.masked?`qo‘l ${a.cnt}/?`:(full?`qo‘l ${a.cnt}/${a.val} ✓`:`qo‘l ${a.cnt}/${a.val}`);
+    a.txt.setAttribute('fill',full?'#196149':'#b7791f');
+    a.ring.setAttribute('opacity',full?.55+.45*Math.sin(t*4):0);
+    if(a.free)a.free.forEach((h,k)=>{const an=(-90+(k+.5)*360/a.val)*Math.PI/180;setHand(h,a.p.x+Math.cos(an)*(a.r+6),a.p.y+Math.sin(an)*(a.r+6),false,a)});
+  });
+  if(all&&!cur.done&&t>tA+.5){
+    cur.done=true;const st=document.getElementById('status');
+    st.className='status ok';st.textContent='✓ Barcha valentliklar to‘liq qoplandi';
+  }
+  raf=requestAnimationFrame(frame);
+}
+
+
+let mode='view';
+const KNOWN=new Set(['H₂O','HCl','H₂S','NH₃','CH₄','CO₂','SO₂','SO₃','Na₂O','MgO','CaO','Al₂O₃','Fe₂O₃','FeO','CaCl₂','NaCl','MgCl₂','AlCl₃','FeCl₂','FeCl₃','NO₂','NO','N₂O','N₂O₃','P₂O₅','P₂O₃','CuO','Cu₂O','CuCl','CuCl₂','Na₂S','MgS','CaS','Al₂S₃','FeS','Fe₂S₃','Mg₃N₂','Ca₃N₂','AlN','CS₂','CCl₄','PH₃','PCl₃','PCl₅','CuS','Cu₂S','NaH','CaH₂','MgH₂']);
+const BAL={'NaOH':'Balans: O 2 = Na 1 + H 1','Ca(OH)₂':'Balans: O 2×2 = 4 = Ca 2 + H 2','Al(OH)₃':'Balans: O 3×2 = 6 = Al 3 + H 3','H₂CO₃':'Balans: O 3×2 = 6 = C 4 + H 2','Na₂CO₃':'Balans: O 3×2 = 6 = C 4 + Na 2','CaCO₃':'Balans: O 3×2 = 6 = C 4 + Ca 2','H₂SO₄':'Balans: O 4×2 = 8 = S 6 + H 2','H₃PO₄':'Balans: O 4×2 = 8 = P 5 + H 3'};
+function ex(X,vX,Y,vY,title,desc){const m=makeMol(X,vX,Y,vY);m.title=title;m.desc=desc;M.push(m)}
+function addExtras(){
+  ex('Na',1,'Cl',1,'Natriy xlorid — NaCl','Na ham, Cl ham I valentli (1 ta qo‘l): 1 = 1, shuning uchun 1 : 1 nisbatda birikadi.');
+  ex('Al',3,'Cl',1,'Alyuminiy xlorid — AlCl₃','Al — III valentli (3 ta qo‘l), Cl — I valentli (1 ta qo‘l): 3 ta xlor kerak: 1×3 = 3×1.');
+  ex('Fe',2,'Cl',1,'Temir(II) xlorid — FeCl₂','Temir o‘zgaruvchan valentli. Bu yerda II valentli (2 ta qo‘l), shuning uchun 2 ta xlor kerak: 1×2 = 2×1.');
+  ex('Fe',3,'Cl',1,'Temir(III) xlorid — FeCl₃','Bu yerda temir III valentli (3 ta qo‘l), shuning uchun 3 ta xlor kerak: 1×3 = 3×1.');
+  ex('Fe',2,'O',2,'Temir(II) oksid — FeO','Temir bu yerda II valentli: 2 = 2. Fe₂O₃ da esa III valentli — shuning uchun formulalari farq qiladi.');
+  ex('Cu',2,'O',2,'Mis(II) oksid — CuO','Mis o‘zgaruvchan valentli (I yoki II). Bu yerda II valentli: 2 = 2, shuning uchun 1 : 1 nisbatda.');
+  ex('Cu',1,'O',2,'Mis(I) oksid — Cu₂O','Bu yerda mis I valentli (1 ta qo‘l). Kislorodning 2 ta qo‘lini yopish uchun 2 ta mis kerak: 2×1 = 1×2.');
+  ex('N',4,'O',2,'Azot(IV) oksid — NO₂','Azot bu yerda IV valentli (4 ta qo‘l), 2 ta kislorodning 2×2 = 4 ta qo‘lini yopadi. Azot boshqa oksidlarda I, II, III valentli ham bo‘ladi.');
+  ex('P',5,'O',2,'Fosfor(V) oksid — P₂O₅','P — V valentli: 2 ta fosforning 2×5 = 10 ta qo‘li 5 ta kislorodning 5×2 = 10 ta qo‘liga teng.');
+  M.push({k:'H₃PO₄',title:'Fosfat kislota — H₃PO₄',desc:'P — V valentli: 2 (bitta kislorod bilan) + 1 + 1 + 1 (uchta OH) = 5. OH dagi kislorodlarning ikkinchi qo‘li vodorodga ketadi. Kislorodlar jami 8 qo‘l: 5 tasi P ga, 3 tasi H ga.',
+   a:[["P",5,230,120],["O",2,115,55],["H",1,35,55],["O",2,345,55],["H",1,425,55],["O",2,115,190],["H",1,35,190],["O",2,345,190]],
+   b:[[0,1,1],[1,2,1],[0,3,1],[3,4,1],[0,5,1],[5,6,1],[0,7,2]]});
+}
+function togglePause(b){paused=!paused;b.textContent=paused?'▶ Davom':'⏸ To‘xtat'}
+function savePNG(){
+  const c2=svg.cloneNode(true);c2.setAttribute('xmlns',NS);c2.setAttribute('width',920);c2.setAttribute('height',500);
+  c2.querySelectorAll('text').forEach(t=>t.setAttribute('font-family','Segoe UI,Arial,sans-serif'));
+  const img=new Image();
+  img.onload=()=>{
+    const c=document.createElement('canvas');c.width=920;c.height=730;const x=c.getContext('2d');
+    x.fillStyle='#f6f8f7';x.fillRect(0,0,920,730);
+    const g=x.createLinearGradient(0,0,920,0);g.addColorStop(0,'#0f3d2e');g.addColorStop(1,'#196149');
+    x.fillStyle=g;x.fillRect(0,0,920,112);x.fillStyle='#d4a338';x.fillRect(0,108,920,5);
+    x.textAlign='center';x.fillStyle='#fff';x.font='bold 38px Segoe UI,Arial,sans-serif';x.fillText('VALENTLIK SIMULYATORI',460,52);
+    x.font='24px Segoe UI,Arial,sans-serif';x.fillText(document.getElementById('info-title').textContent,460,90);
+    x.fillStyle='#fbfdfc';x.fillRect(0,125,920,500);x.drawImage(img,0,125,920,500);
+    x.fillStyle='#0f3d2e';x.font='bold 24px Segoe UI,Arial,sans-serif';
+    x.fillText(document.getElementById('math-box').textContent.split('\n')[0],460,660);
+    x.fillStyle='#d4a338';x.font='bold 22px Segoe UI,Arial,sans-serif';x.fillText('Rashidova | Kimyo sirlari',460,705);
+    c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='valentlik.png';a.click()});
+  };
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(c2));
+}
+function replay(){
+  if(mode==='find'&&Q){Q.done?play(Q.m):play(Q.pre,Q.preOpt)}
+  else if(last)play(last.m,last.opt);
+}
+function setMode(m){
+  mode=m;
+  ['view','find','build'].forEach(k=>document.getElementById('tab-'+k).classList.toggle('active',k===m));
+  document.getElementById('controls').classList.toggle('off',m!=='view');
+  document.getElementById('cats').classList.toggle('off',m!=='view');
+  document.getElementById('panel-find').classList.toggle('off',m!=='find');
+  document.getElementById('panel-build').classList.toggle('off',m!=='build');
+  if(m==='view')play(M[idx]);else if(m==='find')newQ();else build();
+}
+
+/* ---------- 1) Valentlikni top ---------- */
+const POOL=()=>M.filter(m=>new Set(m.a.map(a=>a[0])).size===2&&m.k.indexOf('CO (')<0);
+const sc={ok:0,n:0};let Q=null,best=0;
+try{best=+localStorage.getItem('vl_best')||0}catch(e){}
+const $=id=>document.getElementById(id);
+const pick=a=>a[Math.random()*a.length|0];
+const shuf=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+function fm(X,nX,Y,nY){return ORDER.indexOf(X)<=ORDER.indexOf(Y)?X+sub(nX)+Y+sub(nY):Y+sub(nY)+X+sub(nX)}
+function newQ(){
+  if(sc.n>=10){sc.ok=0;sc.n=0}
+  const m=pick(POOL());
+  const els=[...new Set(m.a.map(a=>a[0]))];
+  const cnt=e=>m.a.filter(a=>a[0]===e).length,val=e=>m.a.find(a=>a[0]===e)[1];
+  const A0=els[0],A1=els[1];
+  const typ=(Math.random()<.35&&fm(A0,cnt(A0),A1,cnt(A1))===m.k)?'f':'v';
+  let X,Y;
+  if(typ==='f'){X=A0;Y=A1}
+  else{let c=els.filter(e=>e!=='H'&&e!=='O');if(!c.length)c=els;X=pick(c);Y=els.find(e=>e!==X)}
+  Q={typ,m,X,Y,nX:cnt(X),nY:cnt(Y),vX:val(X),vY:val(Y),tries:0,done:false};
+  Q.T=Q.nY*Q.vY;
+  let opts;
+  if(typ==='v'){
+    const cand=[Q.vX+1,Q.vX-1,Q.vX+2,Q.vX-2,Q.vY,Q.T,8-Q.vX].filter(v=>v>=1&&v<=6&&v!==Q.vX);
+    const set=new Set(shuf([...new Set(cand)]).slice(0,3));
+    while(set.size<3){const v=1+(Math.random()*6|0);if(v!==Q.vX)set.add(v)}
+    opts=[Q.vX,...set].sort((a,b)=>a-b).map(v=>({v,t:R[v]}));
+  }else{
+    const w=[fm(X,Q.nY,Y,Q.nX),fm(X,2*Q.nX,Y,2*Q.nY),fm(X,Q.vX,Y,Q.vY),fm(X,1,Y,1),fm(X,Q.nX+1,Y,Q.nY)];
+    const bad=shuf([...new Set(w.filter(f=>f!==m.k))]).slice(0,3);
+    opts=shuf([m.k,...bad]).map(f=>({v:f,t:f}));
+  }
+  const box=$('q-choices');box.innerHTML='';
+  opts.forEach(o=>{const b=document.createElement('button');b.textContent=o.t;b.onclick=()=>answer(o.v,b);box.appendChild(b)});
+  $('q-fb').textContent='';
+  if(typ==='v'){
+    $('q-title').textContent=`${m.k} da ${X} ning valentligi qancha?`;
+    Q.pre=m;Q.preOpt={mask:X,hold:true,keepInfo:true};
+    play(Q.pre,Q.preOpt);
+    $('info-title').textContent='Savol: '+m.k;
+    $('math-box').textContent=`${X} (?) × ${Q.nX}  |  ${Y} (${R[Q.vY]}) × ${Q.nY}`;
+    $('info-desc').textContent='Ikki tomondagi «qo‘llar» soni teng bo‘lishi kerak. Javobni tanlang — shundan keyin atomlar bog‘lanadi.';
+  }else{
+    $('q-title').textContent=`${X} (${R[Q.vX]}) va ${Y} (${R[Q.vY]}) birikmasining to‘g‘ri formulasi qaysi?`;
+    Q.pre={k:'',title:'',desc:'',a:[[X,Q.vX,150,125],[Y,Q.vY,310,125]],b:[]};Q.preOpt={hold:true,keepInfo:true};
+    play(Q.pre,Q.preOpt);
+    $('info-title').textContent='Savol: formulani tuzing';
+    $('math-box').textContent=`${X} (${R[Q.vX]})  |  ${Y} (${R[Q.vY]})`;
+    $('info-desc').textContent='Valentliklarni kesishtiring: qo‘llar soni ikki tomonda teng bo‘lishi kerak. To‘g‘ri formulani tanlang.';
+  }
+  $('status').className='status';$('status').textContent=typ==='v'?'Valentlikni toping':'Formulani toping';
+  updScore();
+}
+function updScore(){$('score').textContent=`Ball: ${sc.ok}/${sc.n} · Rekord: ${best}/10`}
+function showHint(){
+  if(!Q)return;
+  const L=Q.vX*Q.vY/gcd(Q.vX,Q.vY);
+  $('q-fb').textContent=Q.typ==='v'
+    ?`💡 ${Q.Y}: ${Q.vY} × ${Q.nY} = ${Q.T} ta qo‘l. Shuncha qo‘lni ${Q.nX} ta ${Q.X} atomi yopishi kerak: ${Q.T} ÷ ${Q.nX} = ?`
+    :`💡 EKUK(${Q.vX}, ${Q.vY}) = ${L}. Atomlar soni = ${L} ÷ valentlik.`;
+}
+function answer(v,btn){
+  if(!Q||Q.done)return;
+  Q.tries++;
+  const ok=Q.typ==='v'?v===Q.vX:v===Q.m.k;
+  if(ok){
+    Q.done=true;sc.n++;if(Q.tries===1)sc.ok++;
+    btn.classList.add('good');
+    document.querySelectorAll('#q-choices button').forEach(b=>b.disabled=true);
+    if(Q.typ==='v'){
+      $('q-fb').textContent=`✓ To‘g‘ri! ${Q.Y}: ${Q.vY}×${Q.nY} = ${Q.T}, demak ${Q.X}: ${Q.T} ÷ ${Q.nX} = ${Q.vX} (${R[Q.vX]}).`;
+      setInfo(Q.m);
+      cur.atoms.forEach(a=>{if(a.masked){a.masked=false;a.vt.textContent=R[a.val]}});
+      cur.release=vclock;
+    }else{
+      const L=Q.vX*Q.vY/gcd(Q.vX,Q.vY);
+      $('q-fb').textContent=`✓ To‘g‘ri! EKUK(${Q.vX}, ${Q.vY}) = ${L}: ${Q.X} — ${Q.nX} ta, ${Q.Y} — ${Q.nY} ta.`;
+      play(Q.m);
+    }
+    if(sc.n>=10){
+      if(sc.ok>best){best=sc.ok;try{localStorage.setItem('vl_best',best)}catch(e){}}
+      $('q-fb').textContent+=`  🏁 10 ta savol tugadi: birinchi urinishda ${sc.ok}/10.`;
+    }
+    updScore();
+  }else{
+    btn.classList.add('bad');btn.disabled=true;
+    $('q-fb').textContent='✗ Hali emas. Yana urinib ko‘ring.';
+    if(Q.tries>=2)showHint();
+  }
+}
+
+/* ---------- 2) O‘zing yig‘ ---------- */
+const ELV={H:[1],Na:[1],Mg:[2],Ca:[2],Al:[3],Fe:[3,2],Cu:[2,1],C:[4,2],N:[3,2,4,1],P:[5,3],S:[2,4,6],Cl:[1],O:[2]};
+const NAME={H:'vodorod',Na:'natriy',Mg:'magniy',Ca:'kalsiy',Al:'alyuminiy',Fe:'temir',Cu:'mis',P:'fosfor',C:'uglerod',N:'azot',S:'oltingugurt',Cl:'xlor',O:'kislorod'};
+const METAL=['Na','Mg','Ca','Al','Fe','Cu'];
+const ORDER=['Na','Mg','Ca','Al','Fe','Cu','C','N','P','H','S','Cl','O'];
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const sub=n=>n>1?String(n).replace(/\d/g,d=>'₀₁₂₃₄₅₆₇₈₉'[d]):'';
+function colPos(n,x){
+  const gap=n>1?Math.min(75,190/(n-1)):0;
+  return Array.from({length:n},(_,i)=>[x+((n>3&&gap<60)?(i%2?30:-30):0),125+(i-(n-1)/2)*gap]);
+}
+function makeMol(X,vX,Y,vY){
+  const L=vX*vY/gcd(vX,vY),nX=L/vX,nY=L/vY,f=X+sub(nX)+Y+sub(nY);
+  const px=colPos(nX,135),py=colPos(nY,325),a=[],b=[];
+  px.forEach(p=>a.push([X,vX,p[0],p[1]]));py.forEach(p=>a.push([Y,vY,p[0],p[1]]));
+  const rx=Array(nX).fill(vX),ry=Array(nY).fill(vY);let i=0,j=0;
+  while(i<nX&&j<nY){const k=Math.min(rx[i],ry[j]);b.push([i,nX+j,k]);rx[i]-=k;ry[j]-=k;if(!rx[i])i++;if(!ry[j])j++}
+  return {k:f,L,nX,nY,title:`${f} — siz yig‘gan birikma`,
+    desc:`${X} — ${R[vX]} valentli, ${Y} — ${R[vY]} valentli. Qo‘llar soni teng: ${nX}×${vX} = ${nY}×${vY} = ${L}.`,a,b};
+}
+function fillVal(sel,vs){sel.innerHTML='';vs.forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=R[v];sel.appendChild(o)})}
+function initBuilder(){
+  ['A','B'].forEach((k,n)=>{
+    const se=$('sel'+k),va=$('val'+k);
+    ORDER.forEach(e=>{const o=document.createElement('option');o.value=e;o.textContent=`${e} — ${NAME[e]}`;se.appendChild(o)});
+    se.onchange=()=>{fillVal(va,ELV[se.value]);build()};
+    va.onchange=build;
+    se.value=n?'O':'Al';fillVal(va,ELV[se.value]);
+  });
+}
+function build(){
+  const A=$('selA').value,B=$('selB').value,vA=+$('valA').value,vB=+$('valB').value,msg=$('b-msg');
+  if(A===B){msg.textContent='⚠ Ikki xil element tanlang.';return}
+  if(METAL.includes(A)&&METAL.includes(B)){msg.textContent='⚠ Metall bilan metall birikma hosil qilmaydi — bittasi nometall bo‘lsin.';return}
+  const sw=ORDER.indexOf(A)>ORDER.indexOf(B);
+  const [X,vX,Y,vY]=sw?[B,vB,A,vA]:[A,vA,B,vB];
+  if(X==='C'&&vX===2&&Y==='O'){
+    msg.textContent='⚠ Formula bo‘yicha C(II) + O(II) → CO chiqadi, lekin haqiqatda CO da C ham, O ham III valentli (3-bog‘ donor-akseptor usulida hosil bo‘ladi). Bu — mashhur tuzoq!';
+    play(M.find(x=>x.k.indexOf('CO (')===0));return;
+  }
+  const m=makeMol(X,vX,Y,vY);
+  msg.textContent=`✓ Kesishtirish qoidasi: EKUK(${vX}, ${vY}) = ${m.L}. ${X}: ${m.L}÷${vX} = ${m.nX} ta, ${Y}: ${m.L}÷${vY} = ${m.nY} ta → ${m.k}`+(KNOWN.has(m.k)?' — ✓ bunday modda mavjud.':' — ⚠ formula qoidaga mos, lekin mashhur moddalar ro‘yxatida yo‘q (mavjudligini tekshiring).');
+  play(m);
+}
+
+addExtras();buildButtons();initBuilder();play();
+</script>
+</body>
+</html>
